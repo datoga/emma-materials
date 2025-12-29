@@ -38,6 +38,7 @@
         <!-- Tabs -->
         <div class="flex mb-6 bg-slate-200 p-1 rounded-2xl">
             <button onclick="switchTab('learn')" id="tab-learn" class="flex-1 py-3 rounded-xl font-bold transition-all bg-white shadow-sm text-indigo-600">List</button>
+            <button onclick="switchTab('find')" id="tab-find" class="flex-1 py-3 rounded-xl font-bold transition-all text-slate-600">Find</button>
             <button onclick="switchTab('quiz')" id="tab-quiz" class="flex-1 py-3 rounded-xl font-bold transition-all text-slate-600">Practice</button>
         </div>
 
@@ -47,24 +48,39 @@
             <div id="verbs-container" class="space-y-2"></div>
         </section>
 
+        <!-- Section: Find -->
+        <section id="section-find" class="hidden space-y-4">
+            <div class="relative">
+                <input type="text" id="search-input" oninput="searchVerbs()" placeholder="Search verb or translation..." 
+                    class="w-full p-4 pl-12 bg-white rounded-2xl border border-slate-100 shadow-sm font-medium text-slate-700 focus:outline-none focus:border-indigo-400">
+                <span class="absolute left-4 top-1/2 -translate-y-1/2 text-slate-300">🔍</span>
+            </div>
+            <div id="search-results" class="space-y-2"></div>
+        </section>
+
         <!-- Section: Quiz -->
         <section id="section-quiz" class="hidden space-y-4">
-            <div class="bg-white p-3 rounded-2xl border border-slate-100 shadow-sm">
-                <p class="text-[10px] uppercase font-black text-slate-400 mb-2 text-center">Quiz Categories</p>
-                <div id="quiz-filter-container" class="flex flex-wrap justify-center gap-2"></div>
+            <div class="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden">
+                <button onclick="toggleCategories()" class="w-full p-3 flex items-center justify-center gap-2 hover:bg-slate-50 transition-all">
+                    <p class="text-[10px] uppercase font-black text-slate-400">Quiz Categories <span id="categories-count" class="text-indigo-400">(all)</span></p>
+                    <span id="categories-arrow" class="text-slate-300 text-xs transition-transform">▼</span>
+                </button>
+                <div id="quiz-filter-container" class="hidden flex-wrap justify-center gap-2 p-3 pt-0 border-t border-slate-100"></div>
             </div>
 
             <div class="bg-white rounded-3xl shadow-xl border border-slate-100 overflow-hidden">
-                <div class="bg-indigo-600 p-4 text-center">
-                    <span class="text-[10px] uppercase font-bold text-indigo-200 tracking-widest">Translation</span>
-                    <h3 id="quiz-meaning-sub" class="text-xl font-black text-white uppercase italic">...</h3>
-                </div>
                 <div id="quiz-slots-container" class="bg-white"></div>
             </div>
 
-            <button onclick="checkAnswer()" class="w-full bg-indigo-600 text-white font-black py-5 rounded-2xl shadow-lg transition-all active:scale-95 text-lg">
-                CHECK ANSWER
+            <div id="btn-check" class="flex gap-2">
+                <button id="btn-check-answer" onclick="checkAnswer()" class="flex-1 bg-indigo-600 text-white font-black py-5 rounded-2xl shadow-lg transition-all active:scale-95 text-lg disabled:opacity-50 disabled:cursor-not-allowed">
+                    CHECK ANSWER
+                </button>
+                <button id="btn-solve" onclick="giveUp()" class="px-4 bg-amber-500 text-white font-bold py-5 rounded-2xl shadow-lg transition-all active:scale-95 text-xs disabled:opacity-50 disabled:cursor-not-allowed">
+                    💡 SOLVE
             </button>
+            </div>
+
 
             <div id="quiz-feedback" class="hidden p-4 rounded-2xl text-center font-bold"></div>
         </section>
@@ -93,6 +109,11 @@
                     <button onclick="toggleHistory(false)" class="text-slate-400 text-2xl">✕</button>
                 </div>
                 <div id="history-list" class="flex-1 overflow-y-auto p-4 space-y-3"></div>
+                <div class="p-4 border-t bg-slate-50">
+                    <button onclick="resetStats()" class="w-full py-3 rounded-xl text-sm font-bold text-rose-500 border-2 border-rose-200 hover:bg-rose-50 transition-all">
+                        🗑️ Reset Stats
+                    </button>
+                </div>
             </div>
         </div>
     </div>
@@ -106,7 +127,7 @@
                 { present: "fly", past: "flew", participle: "flown", meaning: "Volar" },
                 { present: "grow", past: "grew", participle: "grown", meaning: "Crecer" },
                 { present: "know", past: "knew", participle: "known", meaning: "Saber" },
-                { present: "ring", past: "rang", participle: "rung", meaning: "Llamar por teléf." },
+                { present: "ring", past: "rang", participle: "rung", meaning: "Llamar por teléfono" },
                 { present: "run", past: "ran", participle: "run", meaning: "Correr" },
                 { present: "sing", past: "sang", participle: "sung", meaning: "Cantar" },
                 { present: "swim", past: "swam", participle: "swum", meaning: "Nadar" },
@@ -157,7 +178,7 @@
                 { present: "read", past: "read", participle: "read", meaning: "Leer" },
                 { present: "say", past: "said", participle: "said", meaning: "Decir" },
                 { present: "sell", past: "sold", participle: "sold", meaning: "Vender" },
-                { present: "stand", past: "stood", participle: "stood", meaning: "Estar/Ponerse de pie" },
+                { present: "stand", past: "stood", participle: "stood", meaning: "Estar de pie/Ponerse de pie" },
                 { present: "tell", past: "told", participle: "told", meaning: "Contar" },
                 { present: "understand", past: "understood", participle: "understood", meaning: "Entender" }
             ]},
@@ -188,10 +209,38 @@
         let activeLearnGroup = 'v_vowel';
         let enabledQuizGroups = verbData.map(g => g.id);
         let currentQuizVerb = null;
-        let quizState = { clueType: '', missing: [] };
+        let quizState = { clueType: '', missing: [], counted: false };
         let score = 0, fails = 0, total = 0, history = [];
 
+        function loadStats() {
+            const saved = localStorage.getItem('verbMasterStats');
+            if (saved) {
+                const data = JSON.parse(saved);
+                score = data.score || 0;
+                fails = data.fails || 0;
+                total = data.total || 0;
+                history = data.history || [];
+            }
+        }
+
+        function saveStats() {
+            localStorage.setItem('verbMasterStats', JSON.stringify({ score, fails, total, history }));
+        }
+
+        function resetStats() {
+            if (confirm('¿Borrar todas las estadísticas?')) {
+                score = 0;
+                fails = 0;
+                total = 0;
+                history = [];
+                saveStats();
+                updateStats();
+                renderHistory();
+            }
+        }
+
         function initApp() {
+            loadStats();
             renderTabs();
             renderVerbs();
             renderQuizFilters();
@@ -218,29 +267,39 @@
             const container = document.getElementById('verbs-container');
             const group = verbData.find(g => g.id === activeLearnGroup);
             container.innerHTML = group.verbs.map(v => `
-                <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-100 flex items-center justify-between">
-                    <div class="flex-1">
-                        <div class="text-[9px] font-black text-indigo-400 uppercase">${v.meaning}</div>
-                        <div class="flex gap-2 text-sm font-bold uppercase text-slate-700 mt-0.5">
-                            <span>${v.present}</span>
-                            <span class="text-slate-200">/</span>
-                            <span>${v.past}</span>
-                            <span class="text-slate-200">/</span>
-                            <span>${v.participle}</span>
-                        </div>
+                <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-100">
+                    <div class="text-[9px] font-black text-indigo-400 uppercase mb-2">${v.meaning}</div>
+                    <div class="flex gap-1">
+                        <button onclick="playWord('${v.present}')" class="flex-1 py-2 px-3 bg-slate-50 hover:bg-indigo-50 rounded-xl text-sm font-bold uppercase text-slate-700 flex items-center justify-center gap-1 transition-all">
+                            <span>🔊</span> ${v.present}
+                        </button>
+                        <button onclick="playWord('${v.past}')" class="flex-1 py-2 px-3 bg-slate-50 hover:bg-indigo-50 rounded-xl text-sm font-bold uppercase text-slate-700 flex items-center justify-center gap-1 transition-all">
+                            <span>🔊</span> ${v.past}
+                        </button>
+                        <button onclick="playWord('${v.participle}')" class="flex-1 py-2 px-3 bg-slate-50 hover:bg-indigo-50 rounded-xl text-sm font-bold uppercase text-slate-700 flex items-center justify-center gap-1 transition-all">
+                            <span>🔊</span> ${v.participle}
+                        </button>
                     </div>
-                    <button onclick="playWord('${v.present}')" class="text-slate-200 hover:text-indigo-500 text-lg">🔊</button>
                 </div>
             `).join('');
         }
 
-        function renderQuizFilters() {           const container = document.getElementById('quiz-filter-container');
+        function renderQuizFilters() {
+            const container = document.getElementById('quiz-filter-container');
             container.innerHTML = verbData.map(g => `
                 <button onclick="toggleQuizGroup('${g.id}')" 
                     class="px-3 py-1.5 rounded-xl text-[9px] font-black transition-all border-2 ${enabledQuizGroups.includes(g.id) ? 'bg-indigo-50 border-indigo-400 text-indigo-600' : 'bg-slate-50 border-slate-100 text-slate-300'}">
                     ${g.label}
                 </button>
             `).join('');
+            updateCategoriesCount();
+        }
+
+        function updateCategoriesCount() {
+            const countEl = document.getElementById('categories-count');
+            const total = verbData.length;
+            const selected = enabledQuizGroups.length;
+            countEl.innerText = selected === total ? '(all)' : `(${selected})`;
         }
 
         function toggleQuizGroup(id) {
@@ -253,26 +312,73 @@
             setupQuiz();
         }
 
+        function toggleCategories() {
+            const container = document.getElementById('quiz-filter-container');
+            const arrow = document.getElementById('categories-arrow');
+            const isHidden = container.classList.contains('hidden');
+            
+            if (isHidden) {
+                container.classList.remove('hidden');
+                container.classList.add('flex');
+                arrow.style.transform = 'rotate(180deg)';
+            } else {
+                container.classList.add('hidden');
+                container.classList.remove('flex');
+                arrow.style.transform = 'rotate(0deg)';
+            }
+        }
+
         function setupQuiz() {
             const filteredVerbs = verbData.filter(g => enabledQuizGroups.includes(g.id)).flatMap(g => g.verbs);
-            currentQuizVerb = filteredVerbs[Math.floor(Math.random() * filteredVerbs.length)];
-            const types = ['present', 'past', 'participle'];
-            const clueIndex = Math.floor(Math.random() * 3);
+            
+            // Get failed verbs from history
+            const failedVerbs = new Set(
+                history.filter(h => h.status === 'fail').map(h => h.verb.present)
+            );
+            
+            // Create weighted list: failed verbs appear 1.25x more often
+            const weightedVerbs = [];
+            filteredVerbs.forEach(v => {
+                weightedVerbs.push(v);
+                if (failedVerbs.has(v.present)) {
+                    // Add 25% more entries for failed verbs (1 extra per 4 = 25%)
+                    if (Math.random() < 0.25) weightedVerbs.push(v);
+                }
+            });
+            
+            currentQuizVerb = weightedVerbs[Math.floor(Math.random() * weightedVerbs.length)];
+            const types = ['present', 'past', 'participle', 'meaning'];
+            const labels = { present: 'Present', past: 'Past', participle: 'Participle', meaning: 'Traducción' };
+            const clueIndex = Math.floor(Math.random() * 4);
             quizState.clueType = types[clueIndex];
             quizState.missing = types.filter((_, i) => i !== clueIndex);
+            quizState.counted = false;
 
-            document.getElementById('quiz-meaning-sub').innerText = currentQuizVerb.meaning;
             const container = document.getElementById('quiz-slots-container');
             container.innerHTML = types.map(type => {
+                const isMeaning = type === 'meaning';
+                const textStyle = isMeaning ? '' : 'uppercase';
                 if (type === quizState.clueType) {
-                    return `<div class="slot-row bg-indigo-50/20"><span class="slot-label">${type}</span><div class="flex-1 font-black text-indigo-600 uppercase text-lg">${currentQuizVerb[type]}</div><button onclick="playWord('${currentQuizVerb[type]}')" class="text-indigo-300">🔊</button></div>`;
+                    return `<div class="slot-row bg-indigo-50/20"><span class="slot-label">${labels[type]}</span><div class="flex-1 font-black text-indigo-600 ${textStyle} text-lg">${currentQuizVerb[type]}</div></div>`;
                 } else {
-                    return `<div class="slot-row"><span class="slot-label">${type}</span><input type="text" id="quiz-input-${type}" placeholder="..." class="flex-1 p-1 bg-transparent border-b border-slate-100 focus:border-indigo-400 outline-none font-bold text-slate-800 uppercase text-lg"></div>`;
+                    return `<div class="slot-row"><span class="slot-label">${labels[type]}</span><input type="text" id="quiz-input-${type}" placeholder="" class="flex-1 p-1 bg-transparent border-b border-slate-100 focus:border-indigo-400 outline-none font-bold text-slate-800 ${textStyle} text-lg"></div>`;
                 }
             }).join('');
             document.getElementById('quiz-feedback').classList.add('hidden');
+            document.getElementById('btn-check').classList.remove('hidden');
+            unlockButtons();
             const first = document.getElementById(`quiz-input-${quizState.missing[0]}`);
-            if(first) first.focus();
+            if(first) first.focus({ preventScroll: true });
+        }
+
+        function lockButtons() {
+            document.getElementById('btn-check-answer').disabled = true;
+            document.getElementById('btn-solve').disabled = true;
+        }
+
+        function unlockButtons() {
+            document.getElementById('btn-check-answer').disabled = false;
+            document.getElementById('btn-solve').disabled = false;
         }
 
         function checkAnswer() {
@@ -280,45 +386,133 @@
             quizState.missing.forEach(type => {
                 const input = document.getElementById(`quiz-input-${type}`);
                 const val = input.value.trim().toLowerCase();
-                const correctForms = currentQuizVerb[type].toLowerCase().split('/');
+                const original = currentQuizVerb[type].toLowerCase();
+                const correctForms = [...original.split('/'), original];
+                const textStyle = type === 'meaning' ? '' : 'uppercase';
                 if (!correctForms.includes(val)) {
                     isCorrect = false;
-                    input.className = "flex-1 p-1 bg-rose-50 border-b border-rose-400 outline-none font-bold text-rose-600 uppercase text-lg";
+                    input.className = `flex-1 p-1 bg-rose-50 border-b border-rose-400 outline-none font-bold text-rose-600 ${textStyle} text-lg`;
                 } else {
-                    input.className = "flex-1 p-1 bg-green-50 border-b border-green-400 outline-none font-bold text-green-600 uppercase text-lg";
+                    input.className = `flex-1 p-1 bg-green-50 border-b border-green-400 outline-none font-bold text-green-600 ${textStyle} text-lg`;
                 }
             });
 
-            history.unshift({ verb: currentQuizVerb, status: isCorrect ? 'ok' : 'fail' });
-            total++;
             const feedback = document.getElementById('quiz-feedback');
             feedback.classList.remove('hidden');
+            
             if (isCorrect) {
+                if (!quizState.counted) {
+                    // First attempt correct = success
                 score++;
-                feedback.innerText = "EXCELLENT! ✨";
-                feedback.className = "p-4 rounded-2xl text-center font-bold bg-green-500 text-white shadow-lg";
-                setTimeout(setupQuiz, 1000);
+                    total++;
+                    history.unshift({ verb: currentQuizVerb, status: 'ok' });
+                    quizState.counted = true;
+                }
+                feedback.innerText = "✓ EXCELLENT!";
+                feedback.className = "py-4 text-center font-black text-green-500 text-xl border-t-2 border-b-2 border-green-200 bg-green-50";
+                lockButtons();
+                setTimeout(setupQuiz, 2000);
             } else {
+                if (!quizState.counted) {
+                    // First attempt wrong = fail
               fails++;
-                feedback.innerText = "TRY AGAIN";
-                feedback.className = "p-4 rounded-2xl text-center font-bold bg-rose-500 text-white shadow-lg";
+                    total++;
+                    history.unshift({ verb: currentQuizVerb, status: 'fail' });
+                    quizState.counted = true;
+                }
+                feedback.innerText = "✗ INCORRECT";
+                feedback.className = "py-4 text-center font-black text-rose-500 text-xl border-t-2 border-b-2 border-rose-200 bg-rose-50";
+                setTimeout(() => {
+                    feedback.classList.add('hidden');
+                }, 5000);
             }
             updateStats();
         }
 
+        function giveUp() {
+            // Count as fail if not already counted
+            if (!quizState.counted) {
+                fails++;
+                total++;
+                history.unshift({ verb: currentQuizVerb, status: 'fail' });
+                quizState.counted = true;
+                updateStats();
+            }
+            // Show answers
+            quizState.missing.forEach(type => {
+                const input = document.getElementById(`quiz-input-${type}`);
+                const textStyle = type === 'meaning' ? '' : 'uppercase';
+                input.value = currentQuizVerb[type];
+                input.className = `flex-1 p-1 bg-amber-50 border-b border-amber-400 outline-none font-bold text-amber-600 ${textStyle} text-lg`;
+                input.readOnly = true;
+            });
+            // Show feedback (same style as success)
+            const feedback = document.getElementById('quiz-feedback');
+            feedback.classList.remove('hidden');
+            feedback.innerText = "💡 SKIPPED";
+            feedback.className = "py-4 text-center font-black text-amber-500 text-xl border-t-2 border-b-2 border-amber-200 bg-amber-50";
+            // Lock buttons and auto advance after 5 seconds
+            lockButtons();
+            setTimeout(setupQuiz, 5000);
+        }
+
         function switchTab(tab) {
             document.getElementById('section-learn').classList.toggle('hidden', tab !== 'learn');
+            document.getElementById('section-find').classList.toggle('hidden', tab !== 'find');
             document.getElementById('section-quiz').classList.toggle('hidden', tab !== 'quiz');
             document.getElementById('floating-stats').classList.toggle('hidden', tab !== 'quiz');
             document.getElementById('tab-learn').className = tab === 'learn' ? 'flex-1 py-3 rounded-xl font-bold bg-white shadow-sm text-indigo-600' : 'flex-1 py-3 rounded-xl font-bold text-slate-600';
+            document.getElementById('tab-find').className = tab === 'find' ? 'flex-1 py-3 rounded-xl font-bold bg-white shadow-sm text-indigo-600' : 'flex-1 py-3 rounded-xl font-bold text-slate-600';
             document.getElementById('tab-quiz').className = tab === 'quiz' ? 'flex-1 py-3 rounded-xl font-bold bg-white shadow-sm text-indigo-600' : 'flex-1 py-3 rounded-xl font-bold text-slate-600';
             if(tab === 'quiz') setupQuiz();
+            if(tab === 'find') document.getElementById('search-input').focus();
+        }
+
+        function searchVerbs() {
+            const query = document.getElementById('search-input').value.trim().toLowerCase();
+            const container = document.getElementById('search-results');
+            
+            if (query.length === 0) {
+                container.innerHTML = '<p class="text-center text-slate-400 text-sm py-8">Type to search...</p>';
+                return;
+            }
+            
+            const allVerbs = verbData.flatMap(g => g.verbs);
+            const results = allVerbs.filter(v => 
+                v.present.toLowerCase().includes(query) ||
+                v.past.toLowerCase().includes(query) ||
+                v.participle.toLowerCase().includes(query) ||
+                v.meaning.toLowerCase().includes(query)
+            );
+            
+            if (results.length === 0) {
+                container.innerHTML = '<p class="text-center text-slate-400 text-sm py-8">No results found</p>';
+                return;
+            }
+            
+            container.innerHTML = results.map(v => `
+                <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-100">
+                    <div class="text-[9px] font-black text-indigo-400 uppercase mb-2">${v.meaning}</div>
+                    <div class="flex gap-1">
+                        <button onclick="playWord('${v.present}')" class="flex-1 py-2 px-3 bg-slate-50 hover:bg-indigo-50 rounded-xl text-sm font-bold uppercase text-slate-700 flex items-center justify-center gap-1 transition-all">
+                            <span>🔊</span> ${v.present}
+                        </button>
+                        <button onclick="playWord('${v.past}')" class="flex-1 py-2 px-3 bg-slate-50 hover:bg-indigo-50 rounded-xl text-sm font-bold uppercase text-slate-700 flex items-center justify-center gap-1 transition-all">
+                            <span>🔊</span> ${v.past}
+                        </button>
+                        <button onclick="playWord('${v.participle}')" class="flex-1 py-2 px-3 bg-slate-50 hover:bg-indigo-50 rounded-xl text-sm font-bold uppercase text-slate-700 flex items-center justify-center gap-1 transition-all">
+                            <span>🔊</span> ${v.participle}
+                        </button>
+                    </div>
+                </div>
+            `).join('');
         }
 
         function updateStats() {
             document.getElementById('stat-score').innerText = score;
             document.getElementById('stat-fails').innerText = fails;
             document.getElementById('stat-total').innerText = total;
+            saveStats();
         }
 
         function toggleHistory(show) {
