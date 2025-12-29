@@ -1,10 +1,15 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es" class="light">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Master Verbs - Exact Categories</title>
     <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class'
+        }
+    </script>
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap');
         body { font-family: 'Inter', sans-serif; }
@@ -17,6 +22,9 @@
             padding: 0.85rem;
             border-bottom: 1px solid #f1f5f9;
         }
+        .dark .slot-row {
+            border-bottom-color: #475569;
+        }
         .slot-row:last-child { border-bottom: none; }
         .slot-label {
             width: 100px;
@@ -26,21 +34,26 @@
             color: #94a3b8;
             letter-spacing: 0.05em;
         }
+        .dark .slot-label {
+            color: #64748b;
+        }
     </style>
 </head>
-<body class="bg-slate-50 min-h-screen">
+<body class="bg-slate-50 dark:bg-slate-900 min-h-screen transition-colors">
 
     <div id="app" class="max-w-md mx-auto p-4 pb-32">
         <header class="mb-6 text-center pt-4">
-            <h1 class="text-3xl font-extrabold text-indigo-600 italic tracking-tighter">Verb Master Pro 🚀</h1>
+            <h1 class="text-3xl font-extrabold text-indigo-600 dark:text-indigo-400 italic tracking-tighter">Verb Master Pro 🚀</h1>
         </header>
 
         <!-- Tabs -->
-        <div class="flex mb-6 bg-slate-200 p-1 rounded-2xl">
-            <button onclick="switchTab('learn')" id="tab-learn" class="flex-1 py-3 rounded-xl font-bold transition-all bg-white shadow-sm text-indigo-600">List</button>
-            <button onclick="switchTab('find')" id="tab-find" class="flex-1 py-3 rounded-xl font-bold transition-all text-slate-600">Find</button>
-            <button onclick="switchTab('quiz')" id="tab-quiz" class="flex-1 py-3 rounded-xl font-bold transition-all text-slate-600">Practice</button>
-            <button onclick="switchTab('song')" id="tab-song" class="flex-1 py-3 rounded-xl font-bold transition-all text-slate-600">🎵</button>
+        <div class="flex mb-6 bg-slate-200 dark:bg-slate-800 p-1 rounded-2xl">
+            <button onclick="switchTab('learn')" id="tab-learn" class="flex-1 py-3 rounded-xl font-bold transition-all bg-white dark:bg-slate-700 shadow-sm text-indigo-600 dark:text-indigo-400">List</button>
+            <button onclick="switchTab('find')" id="tab-find" class="flex-1 py-3 rounded-xl font-bold transition-all text-slate-600 dark:text-slate-400">Find</button>
+            <button onclick="switchTab('quiz')" id="tab-quiz" class="flex-1 py-3 rounded-xl font-bold transition-all text-slate-600 dark:text-slate-400">Practice</button>
+            <button onclick="switchTab('song')" id="tab-song" class="flex-1 py-3 rounded-xl font-bold transition-all text-slate-600 dark:text-slate-400 flex items-center justify-center">
+                <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"/></svg>
+            </button>
         </div>
 
         <!-- Section: Learn -->
@@ -53,7 +66,7 @@
         <section id="section-find" class="hidden space-y-4">
             <div class="relative">
                 <input type="text" id="search-input" oninput="searchVerbs()" placeholder="Search verb or translation..." 
-                    class="w-full p-4 pl-12 bg-white rounded-2xl border border-slate-100 shadow-sm font-medium text-slate-700 focus:outline-none focus:border-indigo-400">
+                    class="w-full p-4 pl-12 bg-white dark:bg-slate-800 rounded-2xl border border-slate-100 dark:border-slate-700 shadow-sm font-medium text-slate-700 dark:text-slate-200 focus:outline-none focus:border-indigo-400">
                 <span class="absolute left-4 top-1/2 -translate-y-1/2 text-slate-300">🔍</span>
             </div>
             <div id="search-results" class="space-y-2"></div>
@@ -61,16 +74,16 @@
 
         <!-- Section: Quiz -->
         <section id="section-quiz" class="hidden space-y-4">
-            <div class="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden">
-                <button onclick="toggleCategories()" class="w-full p-3 flex items-center justify-center gap-2 hover:bg-slate-50 transition-all">
+            <div class="bg-white dark:bg-slate-800 rounded-2xl border border-slate-100 dark:border-slate-700 shadow-sm overflow-hidden">
+                <button onclick="toggleCategories()" class="w-full p-3 flex items-center justify-center gap-2 hover:bg-slate-50 dark:hover:bg-slate-700 transition-all">
                     <p class="text-[10px] uppercase font-black text-slate-400">Quiz Categories <span id="categories-count" class="text-indigo-400">(all)</span></p>
                     <span id="categories-arrow" class="text-slate-300 text-xs transition-transform">▼</span>
                 </button>
-                <div id="quiz-filter-container" class="hidden flex-wrap justify-center gap-2 p-3 pt-0 border-t border-slate-100"></div>
+                <div id="quiz-filter-container" class="hidden flex-wrap justify-center gap-2 p-3 pt-0 border-t border-slate-100 dark:border-slate-700"></div>
             </div>
 
-            <div class="bg-white rounded-3xl shadow-xl border border-slate-100 overflow-hidden">
-                <div id="quiz-slots-container" class="bg-white"></div>
+            <div class="bg-white dark:bg-slate-800/50 rounded-3xl shadow-xl border border-slate-100 dark:border-slate-600 overflow-hidden">
+                <div id="quiz-slots-container" class="bg-white dark:bg-slate-800/50"></div>
             </div>
 
             <div id="btn-check" class="flex gap-2">
@@ -89,8 +102,9 @@
         <!-- Section: Song -->
         <section id="section-song" class="hidden space-y-4">
             <!-- Spotify Embed -->
-            <div class="bg-white rounded-2xl shadow-xl border border-slate-100 overflow-hidden">
+            <div class="bg-white dark:bg-slate-800 rounded-2xl shadow-xl border border-slate-100 dark:border-slate-700 overflow-hidden">
                 <iframe 
+                    id="spotify-embed"
                     style="border-radius: 12px; background: transparent;" 
                     src="https://open.spotify.com/embed/track/1IxjfZs2LtLCVS028pvZyl?utm_source=generator" 
                     width="100%" 
@@ -103,9 +117,9 @@
             </div>
 
             <!-- YouTube Link -->
-            <div class="bg-white rounded-2xl shadow-xl border border-slate-100 overflow-hidden p-6">
+            <div class="bg-white dark:bg-slate-800 rounded-2xl shadow-xl border border-slate-100 dark:border-slate-700 overflow-hidden p-6">
                 <div class="text-center space-y-4">
-                    <h2 class="text-lg font-bold text-slate-800">🎬 Video en YouTube</h2>
+                    <h2 class="text-lg font-bold text-slate-800 dark:text-slate-200">🎬 Video en YouTube</h2>
                     <a href="https://www.youtube.com/watch?v=MA3NFtLc22k" target="_blank" 
                        class="inline-flex items-center gap-3 bg-red-600 text-white font-bold py-3 px-6 rounded-xl shadow-lg hover:bg-red-700 transition-all hover:scale-105">
                         <svg class="w-6 h-6" viewBox="0 0 24 24" fill="currentColor">
@@ -118,7 +132,7 @@
         </section>
 
         <!-- Floating Stats -->
-        <div id="floating-stats" onclick="toggleHistory(true)" class="hidden fixed bottom-6 left-4 right-4 max-w-md mx-auto bg-slate-900 text-white p-4 flex justify-around rounded-3xl shadow-2xl z-50 cursor-pointer">
+        <div id="floating-stats" onclick="toggleHistory(true)" class="hidden fixed bottom-6 left-4 right-4 max-w-md mx-auto bg-slate-800 dark:bg-slate-700 dark:border dark:border-slate-500 text-white p-4 flex justify-around rounded-3xl shadow-2xl z-50 cursor-pointer">
             <div class="text-center">
                 <span class="block text-[10px] text-slate-400 uppercase font-bold">Success</span>
                 <span id="stat-score" class="font-black text-green-400 text-xl">0</span>
@@ -135,14 +149,14 @@
 
         <!-- History Modal -->
         <div id="history-modal" class="hidden fixed inset-0 bg-black/60 backdrop-blur-sm z-[100] flex items-end sm:items-center justify-center p-4">
-            <div class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl max-h-[80vh] flex flex-col shadow-2xl overflow-hidden">
-                <div class="p-6 border-b flex justify-between items-center bg-slate-50">
-                    <h2 class="text-xl font-black text-slate-800 italic">Your History</h2>
+            <div class="bg-white dark:bg-slate-800 w-full max-w-md rounded-t-3xl sm:rounded-3xl max-h-[80vh] flex flex-col shadow-2xl overflow-hidden">
+                <div class="p-6 border-b dark:border-slate-700 flex justify-between items-center bg-slate-50 dark:bg-slate-900">
+                    <h2 class="text-xl font-black text-slate-800 dark:text-slate-200 italic">Your History</h2>
                     <button onclick="toggleHistory(false)" class="text-slate-400 text-2xl">✕</button>
                 </div>
                 <div id="history-list" class="flex-1 overflow-y-auto p-4 space-y-3"></div>
-                <div class="p-4 border-t bg-slate-50">
-                    <button onclick="resetStats()" class="w-full py-3 rounded-xl text-sm font-bold text-rose-500 border-2 border-rose-200 hover:bg-rose-50 transition-all">
+                <div class="p-4 border-t dark:border-slate-700 bg-slate-50 dark:bg-slate-900">
+                    <button onclick="resetStats()" class="w-full py-3 rounded-xl text-sm font-bold text-rose-500 border-2 border-rose-200 dark:border-rose-800 hover:bg-rose-50 dark:hover:bg-rose-900/30 transition-all">
                         🗑️ Reset Stats
                     </button>
                 </div>
@@ -150,8 +164,27 @@
         </div>
 
         <!-- Footer -->
-        <footer class="mt-8 pb-4 text-center">
-            <p class="text-xs text-slate-400">© 2025 <a href="https://datoga.es/" target="_blank" class="hover:text-indigo-500 transition-colors">datoga.es</a></p>
+        <footer class="mt-8 pb-4">
+            <div class="flex items-center justify-between">
+                <p class="text-sm text-slate-400">© 2025 | <a href="https://datoga.es/contacto/" target="_blank" class="hover:text-indigo-500 transition-colors underline">datoga.es</a></p>
+                <div class="flex items-center gap-1">
+                    <button onclick="setTheme('light')" id="theme-light" class="p-2 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-300 transition-all" title="Tema claro">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/>
+                        </svg>
+                    </button>
+                    <button onclick="setTheme('dark')" id="theme-dark" class="p-2 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-300 transition-all" title="Tema oscuro">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/>
+                        </svg>
+                    </button>
+                    <button onclick="setTheme('system')" id="theme-system" class="p-2 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-300 transition-all" title="Tema del sistema">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
+                        </svg>
+                    </button>
+                </div>
+            </div>
         </footer>
     </div>
 
@@ -288,7 +321,7 @@
             const container = document.getElementById('group-selector-learn');
             container.innerHTML = verbData.map(g => `
                 <button onclick="setLearnGroup('${g.id}')" 
-                    class="px-5 py-2 rounded-full whitespace-nowrap text-[10px] font-extrabold transition-all border-2 ${activeLearnGroup === g.id ? 'bg-indigo-600 border-indigo-600 text-white shadow-md' : 'bg-white border-slate-100 text-slate-400'}">
+                    class="px-5 py-2 rounded-full whitespace-nowrap text-[10px] font-extrabold transition-all border-2 ${activeLearnGroup === g.id ? 'bg-indigo-600 border-indigo-600 text-white shadow-md' : 'bg-white dark:bg-slate-800 border-slate-100 dark:border-slate-700 text-slate-400'}">
                     ${g.label} <span class="opacity-50 font-normal">(${g.verbs.length})</span>
                 </button>
             `).join('');
@@ -304,16 +337,16 @@
             const container = document.getElementById('verbs-container');
             const group = verbData.find(g => g.id === activeLearnGroup);
             container.innerHTML = group.verbs.map(v => `
-                <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-100">
+                <div class="bg-white dark:bg-slate-800 p-4 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-700">
                     <div class="text-[9px] font-black text-indigo-400 uppercase mb-2">${v.meaning}</div>
                     <div class="flex gap-1">
-                        <button onclick="playWord('${v.present}')" class="flex-1 py-2 px-3 bg-slate-50 hover:bg-indigo-50 rounded-xl text-sm font-bold uppercase text-slate-700 flex items-center justify-center gap-1 transition-all">
+                        <button onclick="playWord('${v.present}')" class="flex-1 py-2 px-3 bg-slate-50 dark:bg-slate-700 hover:bg-indigo-50 dark:hover:bg-indigo-900/30 rounded-xl text-sm font-bold uppercase text-slate-700 dark:text-slate-200 flex items-center justify-center gap-1 transition-all">
                             <span>🔊</span> ${v.present}
                         </button>
-                        <button onclick="playWord('${v.past}')" class="flex-1 py-2 px-3 bg-slate-50 hover:bg-indigo-50 rounded-xl text-sm font-bold uppercase text-slate-700 flex items-center justify-center gap-1 transition-all">
+                        <button onclick="playWord('${v.past}')" class="flex-1 py-2 px-3 bg-slate-50 dark:bg-slate-700 hover:bg-indigo-50 dark:hover:bg-indigo-900/30 rounded-xl text-sm font-bold uppercase text-slate-700 dark:text-slate-200 flex items-center justify-center gap-1 transition-all">
                             <span>🔊</span> ${v.past}
                         </button>
-                        <button onclick="playWord('${v.participle}')" class="flex-1 py-2 px-3 bg-slate-50 hover:bg-indigo-50 rounded-xl text-sm font-bold uppercase text-slate-700 flex items-center justify-center gap-1 transition-all">
+                        <button onclick="playWord('${v.participle}')" class="flex-1 py-2 px-3 bg-slate-50 dark:bg-slate-700 hover:bg-indigo-50 dark:hover:bg-indigo-900/30 rounded-xl text-sm font-bold uppercase text-slate-700 dark:text-slate-200 flex items-center justify-center gap-1 transition-all">
                             <span>🔊</span> ${v.participle}
                         </button>
                     </div>
@@ -325,7 +358,7 @@
             const container = document.getElementById('quiz-filter-container');
             container.innerHTML = verbData.map(g => `
                 <button onclick="toggleQuizGroup('${g.id}')" 
-                    class="px-3 py-1.5 rounded-xl text-[9px] font-black transition-all border-2 ${enabledQuizGroups.includes(g.id) ? 'bg-indigo-50 border-indigo-400 text-indigo-600' : 'bg-slate-50 border-slate-100 text-slate-300'}">
+                    class="px-3 py-1.5 rounded-xl text-[9px] font-black transition-all border-2 ${enabledQuizGroups.includes(g.id) ? 'bg-indigo-50 dark:bg-indigo-900/30 border-indigo-400 text-indigo-600 dark:text-indigo-400' : 'bg-slate-50 dark:bg-slate-700 border-slate-100 dark:border-slate-600 text-slate-300'}">
                     ${g.label}
                 </button>
             `).join('');
@@ -396,9 +429,9 @@
                 const isMeaning = type === 'meaning';
                 const textStyle = isMeaning ? '' : 'uppercase';
                 if (type === quizState.clueType) {
-                    return `<div class="slot-row bg-indigo-50/20"><span class="slot-label">${labels[type]}</span><div class="flex-1 font-black text-indigo-600 ${textStyle} text-lg">${currentQuizVerb[type]}</div></div>`;
+                    return `<div class="slot-row bg-indigo-50/50 dark:bg-indigo-500/10"><span class="slot-label">${labels[type]}</span><div class="flex-1 font-black text-indigo-600 dark:text-indigo-300 ${textStyle} text-lg">${currentQuizVerb[type]}</div></div>`;
                 } else {
-                    return `<div class="slot-row"><span class="slot-label">${labels[type]}</span><input type="text" id="quiz-input-${type}" placeholder="" class="flex-1 p-1 bg-transparent border-b border-slate-100 focus:border-indigo-400 outline-none font-bold text-slate-800 ${textStyle} text-lg"></div>`;
+                    return `<div class="slot-row"><span class="slot-label">${labels[type]}</span><input type="text" id="quiz-input-${type}" placeholder="" class="flex-1 p-1 bg-transparent border-b-2 border-slate-200 dark:border-slate-500 focus:border-indigo-400 dark:focus:border-indigo-400 outline-none font-bold text-slate-800 dark:text-white ${textStyle} text-lg"></div>`;
                 }
             }).join('');
             document.getElementById('quiz-feedback').classList.add('hidden');
@@ -420,6 +453,7 @@
 
         function checkAnswer() {
             let isCorrect = true;
+            const isDark = document.documentElement.classList.contains('dark');
             quizState.missing.forEach(type => {
                 const input = document.getElementById(`quiz-input-${type}`);
                 const val = input.value.trim().toLowerCase();
@@ -428,9 +462,13 @@
                 const textStyle = type === 'meaning' ? '' : 'uppercase';
                 if (!correctForms.includes(val)) {
                     isCorrect = false;
-                    input.className = `flex-1 p-1 bg-rose-50 border-b border-rose-400 outline-none font-bold text-rose-600 ${textStyle} text-lg`;
+                    input.className = isDark
+                        ? `flex-1 p-1 bg-rose-900/30 border-b-2 border-rose-500 outline-none font-bold text-rose-400 ${textStyle} text-lg`
+                        : `flex-1 p-1 bg-transparent border-b-2 border-rose-400 outline-none font-bold text-rose-500 ${textStyle} text-lg`;
                 } else {
-                    input.className = `flex-1 p-1 bg-green-50 border-b border-green-400 outline-none font-bold text-green-600 ${textStyle} text-lg`;
+                    input.className = isDark
+                        ? `flex-1 p-1 bg-green-900/30 border-b-2 border-green-500 outline-none font-bold text-green-400 ${textStyle} text-lg`
+                        : `flex-1 p-1 bg-transparent border-b-2 border-green-500 outline-none font-bold text-green-600 ${textStyle} text-lg`;
                 }
             });
 
@@ -446,7 +484,9 @@
                     quizState.counted = true;
                 }
                 feedback.innerText = "✓ EXCELLENT!";
-                feedback.className = "py-4 text-center font-black text-green-500 text-xl border-t-2 border-b-2 border-green-200 bg-green-50";
+                feedback.className = isDark
+                    ? "py-4 text-center font-black text-green-400 text-xl border-t-2 border-b-2 border-green-700 bg-green-900/30"
+                    : "py-4 text-center font-black text-green-500 text-xl border-t-2 border-b-2 border-green-300 bg-transparent";
                 lockButtons();
                 setTimeout(setupQuiz, 2000);
             } else {
@@ -458,7 +498,9 @@
                     quizState.counted = true;
                 }
                 feedback.innerText = "✗ INCORRECT";
-                feedback.className = "py-4 text-center font-black text-rose-500 text-xl border-t-2 border-b-2 border-rose-200 bg-rose-50";
+                feedback.className = isDark
+                    ? "py-4 text-center font-black text-rose-400 text-xl border-t-2 border-b-2 border-rose-700 bg-rose-900/30"
+                    : "py-4 text-center font-black text-rose-500 text-xl border-t-2 border-b-2 border-rose-300 bg-transparent";
                 setTimeout(() => {
                     feedback.classList.add('hidden');
                 }, 5000);
@@ -476,18 +518,23 @@
                 updateStats();
             }
             // Show answers
+            const isDark = document.documentElement.classList.contains('dark');
             quizState.missing.forEach(type => {
                 const input = document.getElementById(`quiz-input-${type}`);
                 const textStyle = type === 'meaning' ? '' : 'uppercase';
                 input.value = currentQuizVerb[type];
-                input.className = `flex-1 p-1 bg-amber-50 border-b border-amber-400 outline-none font-bold text-amber-600 ${textStyle} text-lg`;
+                input.className = isDark 
+                    ? `flex-1 p-1 bg-amber-900/30 border-b-2 border-amber-500 outline-none font-bold text-amber-400 ${textStyle} text-lg`
+                    : `flex-1 p-1 bg-transparent border-b-2 border-amber-400 outline-none font-bold text-amber-600 ${textStyle} text-lg`;
                 input.readOnly = true;
             });
             // Show feedback (same style as success)
             const feedback = document.getElementById('quiz-feedback');
             feedback.classList.remove('hidden');
             feedback.innerText = "💡 SKIPPED";
-            feedback.className = "py-4 text-center font-black text-amber-500 text-xl border-t-2 border-b-2 border-amber-200 bg-amber-50";
+            feedback.className = isDark
+                ? "py-4 text-center font-black text-amber-400 text-xl border-t-2 border-b-2 border-amber-700 bg-amber-900/30"
+                : "py-4 text-center font-black text-amber-500 text-xl border-t-2 border-b-2 border-amber-300 bg-transparent";
             // Lock buttons and auto advance after 5 seconds
             lockButtons();
             setTimeout(setupQuiz, 5000);
@@ -499,10 +546,14 @@
             document.getElementById('section-quiz').classList.toggle('hidden', tab !== 'quiz');
             document.getElementById('section-song').classList.toggle('hidden', tab !== 'song');
             document.getElementById('floating-stats').classList.toggle('hidden', tab !== 'quiz');
-            document.getElementById('tab-learn').className = tab === 'learn' ? 'flex-1 py-3 rounded-xl font-bold bg-white shadow-sm text-indigo-600' : 'flex-1 py-3 rounded-xl font-bold text-slate-600';
-            document.getElementById('tab-find').className = tab === 'find' ? 'flex-1 py-3 rounded-xl font-bold bg-white shadow-sm text-indigo-600' : 'flex-1 py-3 rounded-xl font-bold text-slate-600';
-            document.getElementById('tab-quiz').className = tab === 'quiz' ? 'flex-1 py-3 rounded-xl font-bold bg-white shadow-sm text-indigo-600' : 'flex-1 py-3 rounded-xl font-bold text-slate-600';
-            document.getElementById('tab-song').className = tab === 'song' ? 'flex-1 py-3 rounded-xl font-bold bg-white shadow-sm text-indigo-600' : 'flex-1 py-3 rounded-xl font-bold text-slate-600';
+            const activeClass = 'flex-1 py-3 rounded-xl font-bold bg-white dark:bg-slate-700 shadow-sm text-indigo-600 dark:text-indigo-400';
+            const inactiveClass = 'flex-1 py-3 rounded-xl font-bold text-slate-600 dark:text-slate-400';
+            const songActiveClass = activeClass + ' flex items-center justify-center';
+            const songInactiveClass = inactiveClass + ' flex items-center justify-center';
+            document.getElementById('tab-learn').className = tab === 'learn' ? activeClass : inactiveClass;
+            document.getElementById('tab-find').className = tab === 'find' ? activeClass : inactiveClass;
+            document.getElementById('tab-quiz').className = tab === 'quiz' ? activeClass : inactiveClass;
+            document.getElementById('tab-song').className = tab === 'song' ? songActiveClass : songInactiveClass;
             if(tab === 'quiz') setupQuiz();
             if(tab === 'find') document.getElementById('search-input').focus();
         }
@@ -531,16 +582,16 @@
             }
             
             container.innerHTML = results.map(v => `
-                <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-100">
+                <div class="bg-white dark:bg-slate-800 p-4 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-700">
                     <div class="text-[9px] font-black text-indigo-400 uppercase mb-2">${v.meaning}</div>
                     <div class="flex gap-1">
-                        <button onclick="playWord('${v.present}')" class="flex-1 py-2 px-3 bg-slate-50 hover:bg-indigo-50 rounded-xl text-sm font-bold uppercase text-slate-700 flex items-center justify-center gap-1 transition-all">
+                        <button onclick="playWord('${v.present}')" class="flex-1 py-2 px-3 bg-slate-50 dark:bg-slate-700 hover:bg-indigo-50 dark:hover:bg-indigo-900/30 rounded-xl text-sm font-bold uppercase text-slate-700 dark:text-slate-200 flex items-center justify-center gap-1 transition-all">
                             <span>🔊</span> ${v.present}
                         </button>
-                        <button onclick="playWord('${v.past}')" class="flex-1 py-2 px-3 bg-slate-50 hover:bg-indigo-50 rounded-xl text-sm font-bold uppercase text-slate-700 flex items-center justify-center gap-1 transition-all">
+                        <button onclick="playWord('${v.past}')" class="flex-1 py-2 px-3 bg-slate-50 dark:bg-slate-700 hover:bg-indigo-50 dark:hover:bg-indigo-900/30 rounded-xl text-sm font-bold uppercase text-slate-700 dark:text-slate-200 flex items-center justify-center gap-1 transition-all">
                             <span>🔊</span> ${v.past}
                         </button>
-                        <button onclick="playWord('${v.participle}')" class="flex-1 py-2 px-3 bg-slate-50 hover:bg-indigo-50 rounded-xl text-sm font-bold uppercase text-slate-700 flex items-center justify-center gap-1 transition-all">
+                        <button onclick="playWord('${v.participle}')" class="flex-1 py-2 px-3 bg-slate-50 dark:bg-slate-700 hover:bg-indigo-50 dark:hover:bg-indigo-900/30 rounded-xl text-sm font-bold uppercase text-slate-700 dark:text-slate-200 flex items-center justify-center gap-1 transition-all">
                             <span>🔊</span> ${v.participle}
                         </button>
                     </div>
@@ -568,9 +619,9 @@
         function renderHistory() {
             const list = document.getElementById('history-list');
             list.innerHTML = history.slice(0, 15).map(item => `
-                <div class="p-3 rounded-xl border ${item.status === 'ok' ? 'bg-green-50 border-green-100' : 'bg-rose-50 border-rose-100'}">
+                <div class="p-3 rounded-xl border ${item.status === 'ok' ? 'bg-green-50 dark:bg-green-900/30 border-green-100 dark:border-green-800' : 'bg-rose-50 dark:bg-rose-900/30 border-rose-100 dark:border-rose-800'}">
                     <div class="flex justify-between items-center">
-                        <span class="font-bold text-slate-800 uppercase">${item.verb.present}</span>
+                        <span class="font-bold text-slate-800 dark:text-slate-200 uppercase">${item.verb.present}</span>
                         <span class="text-[8px] font-black uppercase text-slate-400 italic">${item.verb.meaning}</span>
                     </div>
                 </div>
@@ -583,7 +634,71 @@
             window.speechSynthesis.speak(u);
         }
 
-        window.onload = initApp;
+        // Theme management
+        let currentTheme = 'system';
+
+        function initTheme() {
+            const savedTheme = localStorage.getItem('theme') || 'system';
+            currentTheme = savedTheme;
+            applyTheme(savedTheme);
+        }
+
+        function setTheme(theme) {
+            currentTheme = theme;
+            localStorage.setItem('theme', theme);
+            applyTheme(theme);
+        }
+
+        function applyTheme(theme) {
+            const html = document.documentElement;
+            
+            // Update active button styles
+            const buttons = ['light', 'dark', 'system'];
+            buttons.forEach(t => {
+                const btn = document.getElementById(`theme-${t}`);
+                if (btn) {
+                    if (t === theme) {
+                        btn.classList.remove('text-slate-400');
+                        btn.classList.add('text-indigo-500', 'dark:text-indigo-400');
+                    } else {
+                        btn.classList.add('text-slate-400');
+                        btn.classList.remove('text-indigo-500', 'dark:text-indigo-400');
+                    }
+                }
+            });
+            
+            if (theme === 'system') {
+                const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+                html.classList.toggle('dark', prefersDark);
+            } else if (theme === 'dark') {
+                html.classList.add('dark');
+            } else {
+                html.classList.remove('dark');
+            }
+            
+            updateSpotifyTheme();
+        }
+
+        function updateSpotifyTheme() {
+            const isDark = document.documentElement.classList.contains('dark');
+            const spotify = document.getElementById('spotify-embed');
+            if (spotify) {
+                const baseUrl = 'https://open.spotify.com/embed/track/1IxjfZs2LtLCVS028pvZyl?utm_source=generator';
+                spotify.src = isDark ? baseUrl + '&theme=0' : baseUrl;
+            }
+        }
+
+        // Listen for system theme changes
+        window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
+            if (currentTheme === 'system') {
+                applyTheme('system');
+            }
+        });
+
+        window.onload = () => {
+            initTheme();
+            initApp();
+        };
     </script>
 </body>
 </html>
